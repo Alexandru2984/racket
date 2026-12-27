@@ -270,3 +270,7 @@ sudo nginx -t && sudo systemctl reload nginx
 | `racket-app.service` | hardened systemd unit (template) |
 | `racket.micutu.com.conf` | hardened nginx vhost (template) |
 | `racket-rate-limit.conf` | nginx rate-limit zone (http context) |
+
+## Production state
+
+Provision `/opt/racket-canary/data` and `/opt/racket-canary/cache` as private directories owned by `svc-racket`. Stop the old service before copying the existing gallery SQLite database. Keep the original data for rollback.
