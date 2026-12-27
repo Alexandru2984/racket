@@ -4,7 +4,8 @@ After=network.target
 
 [Service]
 Type=simple
-User=micu
+User=svc-racket
+Group=svc-racket
 WorkingDirectory=/home/micu/racket_app
 Environment=RACKET_APP_PORT=8345
 ExecStart=/usr/bin/racket /home/micu/racket_app/app.rkt
@@ -34,7 +35,7 @@ PrivateTmp=yes
 ProtectSystem=strict
 # The app only reads its own directory; keep exactly that writable (Racket may
 # cache compiled bytecode there) and nothing else.
-ReadWritePaths=/home/micu/racket_app
+ReadWritePaths=/opt/racket-canary/data /opt/racket-canary/cache
 ProtectHome=read-only
 ProtectControlGroups=yes
 ProtectKernelTunables=yes
@@ -54,3 +55,7 @@ UMask=0077
 
 [Install]
 WantedBy=multi-user.target
+
+[Service]
+Environment=GALLERY_DB=/opt/racket-canary/data/gallery.sqlite
+Environment=PLTUSERHOME=/opt/racket-canary/cache
