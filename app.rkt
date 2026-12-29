@@ -1919,6 +1919,12 @@ ENDJS
      (gallery-page (and (exact-integer? before) before) sort
                    (admin? (extract-form-value #"admin")))]
 
+    ;; Everything below belongs to the editor on "/".
+    [(not (equal? (req-path req) ""))
+     (response/full 404 #"Not Found" (current-seconds) #"text/html; charset=utf-8" '()
+                    (list (string->bytes/utf-8
+                           "<!DOCTYPE html><html lang=\"ro\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Pagina nu există</title><h1>Pagina nu există</h1><p><a href=\"/\">Deschide editorul</a></p></html>")))]
+
     [else
      (define action (extract-form-value #"action"))
      (define code-val (extract-form-value #"code"))
@@ -2380,6 +2386,15 @@ ENDJS
   (test-case "per-creation page carries Open Graph meta for the thumbnail"
     (define resp (creation-page (vector 42 "Opera mea" "(circle 1 1 1 \"red\")" 3)))
     (check-true (response? resp)))
+
+  (test-case "an unknown page is a 404 and the editor still answers on /"
+    (define (get path)
+      (start (make-request #"GET" (string->url (string-append "http://localhost" path)) '() (delay '()) #f
+                           "127.0.0.1" 80 "127.0.0.1")))
+    (check-equal? (response-code (get "/")) 200)
+    (check-equal? (response-code (get "/?c=x")) 200)
+    (check-equal? (response-code (get "/no-such-page")) 404)
+    (check-equal? (response-code (get "/index.html/")) 404))
 
   (test-case "new palettes resolve"
     (for ([name (in-list '("ice" "lava" "candy" "earth" "aurora" "retro"))])
